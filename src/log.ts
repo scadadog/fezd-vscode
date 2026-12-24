@@ -1,10 +1,11 @@
 import * as vscode from "vscode";
+import { PRODUCT_NAME } from "./brand";
 
 let channel: vscode.OutputChannel | undefined;
 
 export function getLog(): vscode.OutputChannel {
   if (!channel) {
-    channel = vscode.window.createOutputChannel("FEZD");
+    channel = vscode.window.createOutputChannel(PRODUCT_NAME);
   }
   return channel;
 }

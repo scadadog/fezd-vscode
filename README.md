@@ -1,24 +1,17 @@
-# FEZD editor extension
+# SCADADOG
 
-VS Code / Cursor / Windsurf client for a **FEZD gateway**. Convert EcoStruxure
-Control Expert **`.zef` → `.stu`**, then deploy to the Control Expert simulator
-(off-prem hosted gateway) or a plant PLC (on-prem `fezd-server`).
+PLC utilities for EcoStruxure Control Expert. Convert **`.zef` → `.stu`**, then
+deploy to the Control Expert simulator (**Online**) or a plant PLC (**Local**).
 
-This does **not** replace Control Expert. The Windows host still runs
-`fezd-server` and CE. Copia / GitHub Actions should keep using
-[`fezd-client`](https://github.com/scadadog/fezd-client).
+This does **not** replace Control Expert.
 
 ## Install
 
-**Automatic updates:** install **SCADADOG FEZD** from the [VS Marketplace](https://marketplace.visualstudio.com/items?itemName=scadadog.scadadog-fezd)
-once the listing is live (VS Code, Cursor, and Windsurf). The editor
-applies new versions; do not sideload if you want OTA.
+**VS Code:** install **SCADADOG** from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=scadadog.scadadog-fezd).
 
-**Fallback (no auto-update):** download `scadadog-fezd-*.vsix` from
-[GitHub Releases](https://github.com/scadadog/fezd-vscode/releases) → Extensions
-→ Install from VSIX.
-
-Local build:
+**Cursor / Windsurf:** download `scadadog-fezd-*.vsix` from
+[GitHub Releases](https://github.com/scadadog/fezd-vscode/releases) → Command
+Palette → **Extensions: Install from VSIX**. Sideloaded copies do not auto-update.
 
 ```bash
 cd fezd-vscode
@@ -28,40 +21,44 @@ npm run package
 
 ## First-time setup
 
-1. Open Settings and search **FEZD**.
-2. **Off-prem:** set `fezd.hosted.url` to the hosted gateway
-   (`https://host:8443`).
-3. **On-prem:** set `fezd.onPrem.url` to your Windows gateway and
-   `fezd.onPrem.plcAddress` to the PLC IP.
-4. Command Palette → **FEZD: Set API key** (stored in Secret Storage, not
-   `settings.json`). Use the token from `fezd-server license issue`
-   (`FEZD_TOKEN`).
-5. Optional: **FEZD: Set application password** for protected / M580 archives.
-6. Self-signed on-prem TLS: either trust the gateway cert in the OS, or enable
-   `fezd.allowInsecureTls`.
+1. **SCADADOG: Switch online / local** — Online is hosted Control Expert
+   (simulator unless you set a PLC IP). Local is a plant PLC.
+2. **SCADADOG: Request API key** — the editor does not mint keys. Copy a
+   request (or open `requestAccessUrl` if you set one).
+3. **SCADADOG: Sign in** — paste the key. It is stored in secret storage, not
+   `settings.json`.
+4. **SCADADOG: Check connection** — confirms the service and enables agent
+   tools if the SCADADOG CLI is on PATH.
+5. Optional: application password for protected / M580 archives.
+6. Local self-signed TLS: trust the service CA, or enable `allowInsecureTls`.
 
-The status bar shows **FEZD: Off-prem** or **FEZD: On-prem**. Click it (or
-**FEZD: Switch environment**) to change which URL + token + PLC target the next
-command uses.
+The status bar shows **SCADADOG: Online** or **SCADADOG: Local**.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| **FEZD: Health** | `GET /healthz`, `/api/v1/whoami`, `/api/v1/version`, `/api/v1/profile` |
-| **FEZD: Convert ZEF to STU** | Upload archive → `POST /api/v1/export` (`saveStu`) → download into `artifacts/` |
-| **FEZD: Deploy (active profile)** | Upload `.zef`/`.xef`/`.stu`/`.sta` → exclusive session. Off-prem defaults to simulator; on-prem uses the PLC IP |
+| **Sign in** | Choose Online/Local, set the service URL if needed, paste a key |
+| **Request API key** | Copy a request (or open your request page) |
+| **Check connection** | Verify the service; register agent tools |
+| **Convert ZEF to STU** | Upload archive → download `.stu` into `artifacts/` |
+| **Deploy** | Online defaults to the simulator; Local uses the PLC IP |
 
-Explorer context menus appear on those extensions.
+Explorer context menus appear on `.zef` / `.xef` / `.stu` / `.sta`.
 
-Logs stream to the **FEZD** output channel.
+## Agent tools
 
-## Profiles
+After a successful **Check connection**, the extension registers the SCADADOG
+CLI as a stdio MCP server (connection file in extension storage). Install the
+CLI from [GitHub Releases](https://github.com/scadadog/fezd-client/releases)
+or set `fezd.clientPath`.
 
-| Profile | Gateway | Default target |
+Deploy / tag-write tools stay off unless `fezd.mcp.allowControl` is enabled.
+Signing out unregisters agent tools.
+
+## Environments
+
+| | Service URL | Default target |
 |---|---|---|
-| Off-prem (`hosted`) | `fezd.hosted.url` | Control Expert PLC Simulator unless `fezd.hosted.plcAddress` is set |
-| On-prem (`onPrem`) | `fezd.onPrem.url` | `fezd.onPrem.plcAddress` (required) |
-
-`.stu` uploads are first-class: the gateway opens them with UDE
-`OpenApplication` the same way `fezd-server deploy project.stu` does locally.
+| **Online** | `fezd.hosted.url` | Simulator unless `fezd.hosted.plcAddress` is set |
+| **Local** | `fezd.onPrem.url` | `fezd.onPrem.plcAddress` (required) |

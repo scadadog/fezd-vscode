@@ -1,12 +1,22 @@
 # Changelog
 
-Notable changes to the **FEZD** editor extension (VS Code / Cursor / Windsurf).
+Notable changes to the **SCADADOG** editor extension (VS Code / Cursor / Windsurf).
 
 ## [Unreleased]
 
 ### Added
 
-- Marketplace / Extensions view icon (SCADADOG mark).
+- Light/dark SCADADOG marks (`media/icon-light.png`, `media/icon-dark.png`) and
+  a Marketplace icon.
+- **Sign in** / **Request API key** walkthrough: Online vs Local, paste a key
+  into secret storage, optional request-page URL.
+- Agent tools via the SCADADOG CLI after **Check connection** (`fezd.clientPath`,
+  `fezd.mcp.allowControl`). Signing out unregisters them.
+
+### Changed
+
+- User-facing name is **SCADADOG**. Commands talk about Control Expert, Online,
+  and Local — not internal service names.
 
 ## [0.1.2]
 

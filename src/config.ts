@@ -7,7 +7,21 @@ export function activeProfile(): ProfileId {
 }
 
 export function profileLabel(id: ProfileId): string {
-  return id === "onPrem" ? "On-prem" : "Off-prem";
+  return id === "onPrem" ? "Local" : "Online";
+}
+
+export function requestAccessUrl(): string {
+  const d = vscode.workspace.getConfiguration("fezd").get<string>("requestAccessUrl");
+  return (d ?? "").trim();
+}
+
+export async function setGatewayUrl(id: ProfileId, url: string): Promise<void> {
+  const key = id === "onPrem" ? "onPrem.url" : "hosted.url";
+  await vscode.workspace.getConfiguration("fezd").update(
+    key,
+    url.replace(/\/+$/, ""),
+    vscode.ConfigurationTarget.Global
+  );
 }
 
 export function gatewayUrl(id: ProfileId): string {
@@ -43,6 +57,15 @@ export function allowInsecureTls(): boolean {
 export function artifactDirName(): string {
   const d = vscode.workspace.getConfiguration("fezd").get<string>("artifactDir");
   return (d && d.trim()) || "artifacts";
+}
+
+export function clientPathSetting(): string {
+  const d = vscode.workspace.getConfiguration("fezd").get<string>("clientPath");
+  return (d ?? "").trim();
+}
+
+export function allowControlMcp(): boolean {
+  return vscode.workspace.getConfiguration("fezd").get<boolean>("mcp.allowControl") === true;
 }
 
 export async function setActiveProfile(id: ProfileId): Promise<void> {

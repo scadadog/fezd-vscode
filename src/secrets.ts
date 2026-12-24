@@ -20,7 +20,11 @@ export class SecretStore {
   }
 
   setToken(id: ProfileId, value: string): Thenable<void> {
-    return this.secrets.store(this.tokenKey(id), value);
+    const trimmed = (value ?? "").trim();
+    if (!trimmed) {
+      return this.secrets.delete(this.tokenKey(id));
+    }
+    return this.secrets.store(this.tokenKey(id), trimmed);
   }
 
   getAppPassword(id: ProfileId): Thenable<string | undefined> {

@@ -1,8 +1,8 @@
 {
   "name": "scadadog-fezd",
-  "displayName": "SCADADOG FEZD",
+  "displayName": "SCADADOG",
   "icon": "media/icon.png",
-  "description": "Convert Control Expert .zef archives to .stu and deploy to a hosted or on-prem FEZD gateway (simulator or plant PLC).",
+  "description": "PLC utilities for EcoStruxure Control Expert — convert, deploy, and work online or on a local plant PLC.",
   "version": "0.1.3",
   "publisher": "scadadog",
   "license": "UNLICENSED",
@@ -21,11 +21,11 @@
     "Other"
   ],
   "keywords": [
-    "FEZD",
     "Control Expert",
     "Modicon",
     "PLC",
-    "Schneider"
+    "Schneider",
+    "SCADA"
   ],
   "activationEvents": [
     "onStartupFinished"
@@ -34,28 +34,36 @@
   "contributes": {
     "commands": [
       {
+        "command": "fezd.signIn",
+        "title": "SCADADOG: Sign in"
+      },
+      {
+        "command": "fezd.requestAccess",
+        "title": "SCADADOG: Request API key"
+      },
+      {
         "command": "fezd.health",
-        "title": "FEZD: Health"
+        "title": "SCADADOG: Check connection"
       },
       {
         "command": "fezd.setApiKey",
-        "title": "FEZD: Set API key"
+        "title": "SCADADOG: Enter API key"
       },
       {
         "command": "fezd.setAppPassword",
-        "title": "FEZD: Set application password"
+        "title": "SCADADOG: Set application password"
       },
       {
         "command": "fezd.switchEnvironment",
-        "title": "FEZD: Switch environment"
+        "title": "SCADADOG: Switch online / local"
       },
       {
         "command": "fezd.convertZefToStu",
-        "title": "FEZD: Convert ZEF to STU"
+        "title": "SCADADOG: Convert ZEF to STU"
       },
       {
         "command": "fezd.deploy",
-        "title": "FEZD: Deploy (active profile)"
+        "title": "SCADADOG: Deploy"
       }
     ],
     "menus": {
@@ -73,7 +81,7 @@
       ]
     },
     "configuration": {
-      "title": "FEZD",
+      "title": "SCADADOG",
       "properties": {
         "fezd.activeProfile": {
           "type": "string",
@@ -82,51 +90,51 @@
             "onPrem"
           ],
           "enumDescriptions": [
-            "Off-prem hosted gateway (default: Control Expert simulator)",
-            "On-prem fezd-server (default: deploy to a plant PLC IP)"
+            "Online — hosted Control Expert (simulator unless a PLC IP is set)",
+            "Local — plant PLC on your network"
           ],
           "default": "hosted",
-          "description": "Which gateway profile convert and deploy use."
+          "description": "Online (hosted Control Expert) or Local (plant PLC)."
         },
         "fezd.hosted.url": {
           "type": "string",
           "default": "",
-          "description": "Off-prem gateway URL (FEZD_URL), e.g. https://fezd.example.com:8443"
+          "description": "Online service URL, e.g. https://host:8443"
         },
         "fezd.hosted.plcAddress": {
           "type": "string",
           "default": "",
-          "description": "Optional PLC IP for off-prem deploys. Leave empty to use the Control Expert simulator."
+          "description": "Optional plant PLC IP for Online deploys. Leave empty to use the Control Expert simulator."
         },
         "fezd.hosted.plcPort": {
           "type": "number",
           "default": 502,
-          "description": "Modbus TCP port when fezd.hosted.plcAddress is set."
+          "description": "Modbus TCP port when an Online PLC IP is set."
         },
         "fezd.onPrem.url": {
           "type": "string",
           "default": "https://127.0.0.1:8443",
-          "description": "On-prem fezd-server URL (FEZD_URL)."
+          "description": "Local service URL (the machine that talks to your PLC)."
         },
         "fezd.onPrem.plcAddress": {
           "type": "string",
           "default": "",
-          "description": "Plant PLC IP for on-prem deploy (deploy --target)."
+          "description": "Plant PLC IP for Local deploy."
         },
         "fezd.onPrem.plcPort": {
           "type": "number",
           "default": 502,
-          "description": "Modbus TCP port for the on-prem PLC."
+          "description": "Modbus TCP port for the Local PLC."
         },
         "fezd.runAfterDeploy": {
           "type": "boolean",
           "default": true,
-          "description": "Start the PLC/simulator after a successful download (deploy --run)."
+          "description": "Start the PLC or simulator after a successful download."
         },
         "fezd.forceDeploy": {
           "type": "boolean",
           "default": false,
-          "description": "Pass force on deploy (stop a running PLC / close an open project)."
+          "description": "Force deploy (stop a running PLC / close an open project)."
         },
         "fezd.artifactDir": {
           "type": "string",
@@ -136,10 +144,73 @@
         "fezd.allowInsecureTls": {
           "type": "boolean",
           "default": false,
-          "description": "Skip TLS certificate verification (self-signed on-prem gateways). Prefer installing the gateway CA in the OS trust store."
+          "description": "Skip TLS certificate verification (self-signed local services). Prefer trusting the service CA in the OS."
+        },
+        "fezd.requestAccessUrl": {
+          "type": "string",
+          "default": "",
+          "description": "Optional page to open from SCADADOG: Request API key. Leave empty to copy a request instead."
+        },
+        "fezd.clientPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the SCADADOG CLI used for agent tools. Leave empty to use PATH."
+        },
+        "fezd.mcp.allowControl": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow agent tools that deploy or write PLC tags. Off by default."
         }
       }
-    }
+    },
+    "walkthroughs": [
+      {
+        "id": "scadadog.start",
+        "title": "SCADADOG",
+        "description": "PLC utilities for EcoStruxure Control Expert — online or on a local plant PLC.",
+        "steps": [
+          {
+            "id": "env",
+            "title": "Online or local",
+            "description": "Online uses hosted Control Expert (simulator by default). Local deploys to a plant PLC.\n[Switch environment](command:fezd.switchEnvironment)",
+            "media": {
+              "image": {
+                "light": "media/icon-light.png",
+                "dark": "media/icon-dark.png",
+                "hc": "media/icon-dark.png"
+              },
+              "altText": "SCADADOG"
+            }
+          },
+          {
+            "id": "access",
+            "title": "Get an API key",
+            "description": "The editor does not mint keys. Request one, then sign in. Keys are stored in secret storage, not settings.json.\n[Request API key](command:fezd.requestAccess)\n[Sign in](command:fezd.signIn)",
+            "media": {
+              "image": {
+                "light": "media/icon-light.png",
+                "dark": "media/icon-dark.png",
+                "hc": "media/icon-dark.png"
+              },
+              "altText": "SCADADOG"
+            }
+          },
+          {
+            "id": "connect",
+            "title": "Check connection",
+            "description": "Confirms the service and, if the SCADADOG CLI is installed, enables agent tools.\n[Check connection](command:fezd.health)",
+            "media": {
+              "image": {
+                "light": "media/icon-light.png",
+                "dark": "media/icon-dark.png",
+                "hc": "media/icon-dark.png"
+              },
+              "altText": "SCADADOG"
+            }
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "compile": "tsc -p .",
