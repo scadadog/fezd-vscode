@@ -3,7 +3,7 @@
   "displayName": "SCADADOG",
   "icon": "media/icon.png",
   "description": "PLC utilities for EcoStruxure Control Expert — convert, deploy, and work online or on a local plant PLC.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "publisher": "scadadog",
   "license": "UNLICENSED",
   "repository": {
